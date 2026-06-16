@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Dashboard Inteligente - Narciso SRL</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:#f5f1ea;
+padding:20px;
+color:#1f2937;
+}
+
+.login-screen{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100vh;
+background:#1b4332;
+display:flex;
+justify-content:center;
+align-items:center;
+z-index:9999;
+}
+
+.login-box{
+background:white;
+padding:40px;
+border-radius:20px;
+width:350px;
+text-align:center;
+}
+
+.login-box h2{
+margin-bottom:20px;
+color:#1b4332;
+}
+
+.login-box input{
+width:100%;
+padding:12px;
+margin-top:10px;
+border-radius:10px;
+border:1px solid #ccc;
+}
+
+.login-box button{
+margin-top:20px;
+width:100%;
+padding:12px;
+background:#5c4033;
+color:white;
+border:none;
+border-radius:10px;
+cursor:pointer;
+}
+
+#dashboard{
+display:none;
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+color:#1b4332;
+}
+
+.top-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:white;
+padding:25px;
+border-radius:20px;
+margin-bottom:20px;
+box-shadow:0 4px 12px rgba(0,0,0,0.08);
+}
+
+.brand-box{
+display:flex;
+align-items:center;
+gap:20px;
+}
+
+.logo-n{
+width:70px;
+height:70px;
+border-radius:14px;
+background:#1b4332;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:2.5rem;
+font-weight:bold;
+}
+
+.brand-box h1{
+font-size:3rem;
+letter-spacing:2px;
+margin:0;
+color:#1b4332;
+text-align:left;
+}
+
+.brand-box p{
+margin-top:5px;
+color:#666;
+font-size:1.1rem;
+}
+
+.header-info{
+display:flex;
+align-items:center;
+gap:25px;
+font-weight:bold;
+color:#1f2937;
+}
+
+.fechaActual{
+color:#1b4332;
+}
+
+.logout{
+background:#5c4033;
+padding:12px 20px;
+border-radius:10px;
+float:none;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:18px;
+box-shadow:0 4px 10px rgba(0,0,0,0.08);
+border-top:0 !important;
+}
+
+.kpi-grid{
+grid-template-columns:repeat(4,1fr);
+}
+
+.kpi-card{
+display:flex;
+align-items:center;
+gap:25px;
+border-top:none;
+border-bottom:5px solid #1b4332;
+min-height:145px;
+}
+
+.kpi-icon{
+width:70px;
+height:70px;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:2rem;
+background:#edf6f9;
+}
+
+.kpi-card .kpi{
+font-size:2.8rem;
+}
+
+.kpi-card.blue{
+border-bottom-color:#1d6fa5;
+}
+
+.kpi-card.red{
+border-bottom-color:#c1121f;
+}
+
+.kpi-card.green{
+border-bottom-color:#1b7f4c;
+}
+
+.kpi-card.purple{
+border-bottom-color:#5e3c99;
+}
+
+.kpi{
+font-size:2rem;
+font-weight:bold;
+color:#1b4332;
+}
+
+.label{
+margin-top:10px;
+color:#666;
+}
+
+.section{
+background:white;
+padding:20px;
+border-radius:18px;
+margin-top:20px;
+box-shadow:0 4px 10px rgba(0,0,0,0.08);
+}
+
+.alerta{
+background:#d8f3dc;
+border-left:6px solid #1b4332;
+padding:15px;
+border-radius:10px;
+line-height:1.6;
+}
+
+.ia{
+background:#ede0d4;
+border-left:6px solid #5c4033;
+padding:15px;
+border-radius:10px;
+line-height:1.6;
+margin-top:20px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th{
+background:#1b4332;
+color:white;
+padding:12px;
+}
+
+td{
+padding:12px;
+border-bottom:1px solid #ddd;
+}
+
+.alto{
+color:red;
+font-weight:bold;
+}
+
+.medio{
+color:#c77d00;
+font-weight:bold;
+}
+
+.bajo{
+color:green;
+font-weight:bold;
+}
+
+input{
+padding:10px;
+border-radius:10px;
+border:1px solid #ccc;
+margin-top:10px;
+}
+
+button{
+padding:10px 18px;
+background:#1b4332;
+color:white;
+border:none;
+border-radius:10px;
+cursor:pointer;
+}
+
+.logout{
+background:#5c4033;
+float:right;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="login-screen" id="loginScreen">
+
+<div class="login-box">
+
+<h2>Acceso Seguro</h2>
+
+<input type="text" id="usuario" placeholder="Usuario">
+
+<input type="password" id="password" placeholder="Contraseña">
+
+<button onclick="login()">Ingresar</button>
+
+<p id="errorLogin" style="margin-top:15px;color:red;"></p>
+
+</div>
+
+</div>
+
+<div id="dashboard">
+
+<div class="top-header">
+
+<div class="brand-box">
+<div class="logo-n">N</div>
+
+<div>
+<h1>NARCISO SRL</h1>
+<p>Gestión administrativa y control operativo</p>
+</div>
+</div>
+
+<div class="header-info">
+<span>📊 Dashboard Inteligente</span>
+<span id="fechaActual"></span>
+<button class="logout" onclick="logout()">Cerrar sesión</button>
+</div>
+
+</div>
+
+<div class="section">
+
+<h3>Base de datos conectada a Google Sheets</h3>
+
+<p>Los datos se actualizan automáticamente.</p>
+
+<button onclick="cargarGoogleSheets()">
+Actualizar datos
+</button>
+
+</div>
+
+<div class="grid kpi-grid">
+
+<div class="card kpi-card blue">
+<div class="kpi-icon">📋</div>
+<div>
+<div class="kpi" id="pendientes">0</div>
+<div class="label">Tareas Pendientes</div>
+</div>
+</div>
+
+<div class="card kpi-card red">
+<div class="kpi-icon">⚠️</div>
+<div>
+<div class="kpi" id="criticas">0</div>
+<div class="label">Tareas Críticas</div>
+</div>
+</div>
+
+<div class="card kpi-card green">
+<div class="kpi-icon">✅</div>
+<div>
+<div class="kpi" id="finalizadas">0</div>
+<div class="label">Tareas Finalizadas</div>
+</div>
+</div>
+
+<div class="card kpi-card purple">
+<div class="kpi-icon">📈</div>
+<div>
+<div class="kpi" id="cumplimiento">0%</div>
+<div class="label">Cumplimiento</div>
+</div>
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>Alertas Inteligentes</h2>
+
+<div class="alerta" id="alertaIA">
+
+Esperando datos...
+
+</div>
+
+<div class="section">
+
+<h2>Estado general del sistema</h2>
+
+<div id="estadoGeneral" class="estado-general">
+Esperando datos...
+</div>
+
+</div>
+
+<div class="ia" id="analisisIA">
+
+Esperando análisis inteligente...
+
+</div>
+
+<h2>Próximos vencimientos</h2>
+
+<div class="alerta" id="proximosVencimientos">
+Esperando datos...
+</div>
+
+<div class="section">
+
+<h2>Configuración de correos</h2>
+
+<p>Correos que recibirán alertas diarias a las 08:00 AM:</p>
+
+<input type="email" id="correo" placeholder="correo@gmail.com">
+
+<button onclick="guardarCorreo()">Guardar correo</button>
+
+<p id="correoGuardado" style="margin-top:15px;"></p>
+
+</div>
+
+<div class="section">
+
+<h2>Gráfico de Prioridades</h2>
+
+<div style="max-width:350px; margin:auto;">
+    <canvas id="prioridadChart"></canvas>
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>Estado de tareas</h2>
+
+<div style="max-width:350px; margin:auto;">
+    <canvas id="estadoChart"></canvas>
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>Prioridades Inteligentes del Día</h2>
+
+<div class="ia" id="prioridadesIA">
+
+Esperando análisis...
+
+</div>
+
+</div>
+
+<h2>Tareas administrativas</h2>
+
+<button onclick="toggleTareas()" id="btnTareas">
+Mostrar tareas
+</button>
+
+<div id="contenedorTareas" style="display:none;">
+
+<table>
+
+<thead>
+
+<tr>
+<th>ID</th>
+<th>Tarea</th>
+<th>Prioridad</th>
+<th>Estado</th>
+<th>Tipo</th>
+<th>Riesgo IA</th>
+</tr>
+
+</thead>
+
+<tbody id="tablaTareas"></tbody>
+
+</table>
+
+</div>
+
+<tbody id="tablaTareas"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+emailjs.init("2eltobN8GZH1PvaQ");
+
+let tareas = [];
+
+let prioridadChart;
+let estadoChart;
+
+let pendientes = 0;
+let criticas = 0;
+let finalizadas = 0;
+let cumplimiento = 0;
+
+function login(){
+
+const usuario = document.getElementById("usuario").value;
+const password = document.getElementById("password").value;
+
+if(usuario === "narcisosrl" && password === "troybolton"){
+
+document.getElementById("loginScreen").style.display = "none";
+
+document.getElementById("dashboard").style.display = "block";
+
+}else{
+
+document.getElementById("errorLogin").innerText = "Usuario o contraseña incorrectos";
+
+}
+
+}
+
+function logout(){
+
+location.reload();
+
+}
+
+function calcularRiesgo(prioridad, estado){
+
+if(prioridad === "Alta" && estado === "Pendiente"){
+return "Alto";
+}
+
+if(prioridad === "Media" && estado === "Pendiente"){
+return "Medio";
+}
+
+return "Bajo";
+
+}
+
+async function cargarGoogleSheets(){
+
+alert("Iniciando carga");
+
+const url =
+"https://docs.google.com/spreadsheets/d/e/2PACX-1vTGOks7JZnR620-7kiYr5uVy2CyVdp-q065nWXxfL-ukiWiKii32B_fOYxOJZ5SNrFAFD9ALieO7ijk/pub?gid=1722548849&single=true&output=csv"
+
+const response =
+await fetch(url + "&nocache=" + Date.now());
+
+alert("Google Sheets conectado");
+
+const csv = await response.text();
+
+alert("Datos recibidos");
+
+const workbook = XLSX.read(csv, {
+type: "string"
+});
+
+const sheet =
+workbook.Sheets[workbook.SheetNames[0]];
+
+tareas =
+XLSX.utils.sheet_to_json(sheet);
+
+actualizarDashboard();
+
+}
+
+function convertirFecha(fecha){
+
+if(!fecha){
+return new Date(9999, 11, 31);
+}
+
+const texto = fecha.toString().trim();
+
+if(texto.includes("/")){
+
+const partes = texto.split("/");
+
+let dia = Number(partes[0]);
+let mes = Number(partes[1]);
+let anio = Number(partes[2]);
+
+if(anio < 100){
+anio = 2000 + anio;
+}
+
+return new Date(anio, mes - 1, dia);
+
+}
+
+if(!isNaN(texto)){
+
+const numero = Number(texto);
+
+const fechaExcel = new Date((numero - 25569) * 86400 * 1000);
+
+return new Date(
+fechaExcel.getUTCFullYear(),
+fechaExcel.getUTCMonth(),
+fechaExcel.getUTCDate()
+);
+
+}
+
+return new Date(texto);
+
+}
+
+function formatearFecha(fecha){
+
+const fechaConvertida = convertirFecha(fecha);
+
+return fechaConvertida.toLocaleDateString("es-AR");
+
+}
+
+function actualizarDashboard(){
+
+pendientes = tareas.filter(t => t.Estado === "Pendiente").length;
+
+finalizadas = tareas.filter(t => t.Estado === "Finalizada").length;
+
+criticas = tareas.filter(t => calcularRiesgo(t.Prioridad, t.Estado) === "Alto").length;
+
+cumplimiento = tareas.length > 0
+? Math.round((finalizadas / tareas.length) * 100)
+: 0;
+
+document.getElementById("pendientes").innerText = pendientes;
+
+document.getElementById("criticas").innerText = criticas;
+
+document.getElementById("finalizadas").innerText = finalizadas;
+
+document.getElementById("cumplimiento").innerText = cumplimiento + "%";
+
+let estadoHTML = "";
+
+if(criticas >= 5){
+
+estadoHTML = "🔴 Situación crítica: hay muchas tareas urgentes.";
+
+}else if(criticas >= 2){
+
+estadoHTML = "🟡 Atención requerida: hay tareas críticas por resolver.";
+
+}else{
+
+estadoHTML = "🟢 Operación normal: no hay acumulación crítica.";
+
+}
+
+document.getElementById("estadoGeneral").innerHTML = estadoHTML;
+
+document.getElementById("alertaIA").innerHTML = `
+<strong>Alerta automática:</strong><br><br>
+Se detectaron ${criticas} tareas críticas con riesgo de retraso.
+`;
+
+const hoy = new Date();
+hoy.setHours(0,0,0,0);
+
+const proximas = tareas
+.filter(t => t.Estado !== "Finalizada")
+.filter(t => convertirFecha(t["Fecha límite"]) >= hoy)
+.sort((a,b) => convertirFecha(a["Fecha límite"]) - convertirFecha(b["Fecha límite"]))
+.slice(0,3);
+
+document.getElementById("proximosVencimientos").innerHTML =
+proximas.length > 0
+? proximas.map(t =>
+`📅 ${formatearFecha(t["Fecha límite"])} - ${t.Tarea}`
+).join("<br>")
+: "No hay vencimientos próximos.";
+
+let mensaje = "";
+
+if(criticas >= 4){
+
+mensaje = `
+La inteligencia artificial detectó acumulación de tareas administrativas críticas relacionadas con pagos, vencimientos y obligaciones fiscales.
+<br><br>
+Se recomienda priorizar:
+<ul>
+<li>Pagos a proveedores</li>
+<li>Obligaciones fiscales</li>
+<li>Facturación pendiente</li>
+<li>Seguimiento de cobros</li>
+</ul>
+`;
+
+}else{
+
+mensaje = `
+La carga administrativa se encuentra dentro de parámetros normales.
+<br><br>
+Se recomienda continuar monitoreando vencimientos y tareas pendientes.
+`;
+
+}
+
+document.getElementById("analisisIA").innerHTML = mensaje;
+
+const tabla = document.getElementById("tablaTareas");
+
+tabla.innerHTML = "";
+
+tareas.forEach(t => {
+
+const riesgo = calcularRiesgo(t.Prioridad, t.Estado);
+
+tabla.innerHTML += `
+<tr>
+<td>${t.ID}</td>
+<td>${t.Tarea}</td>
+<td>${t.Prioridad}</td>
+<td>${t.Estado}</td>
+<td>${t.Tipo}</td>
+<td class="${riesgo.toLowerCase()}">${riesgo}</td>
+</tr>
+`;
+
+});
+
+const prioridades = tareas
+
+.filter(t => t.Estado === "Pendiente")
+
+.sort((a,b) => {
+
+const prioridadValor = {
+
+"Alta": 3,
+"Media": 2,
+"Baja": 1
+
+};
+
+return prioridadValor[b.Prioridad] - prioridadValor[a.Prioridad]
+|| convertirFecha(a["Fecha límite"]) - convertirFecha(b["Fecha límite"]);
+
+})
+
+.slice(0,3);
+
+let htmlPrioridades = "<ol>";
+
+prioridades.forEach(t => {
+
+let fechaMostrar = formatearFecha(t["Fecha límite"]);
+
+htmlPrioridades += `
+
+<li>
+
+<strong>${t.Tarea}</strong>
+
+<br>
+
+Prioridad: ${t.Prioridad}
+
+<br>
+
+Fecha límite: ${fechaMostrar}
+
+</li>
+
+<br>
+
+`;
+
+});
+
+htmlPrioridades += "</ol>";
+
+document.getElementById("prioridadesIA").innerHTML =
+htmlPrioridades;
+
+crearGraficos();
+
+}
+
+function crearGraficos(){
+
+const altas = tareas.filter(t => t.Prioridad === "Alta").length;
+
+const medias = tareas.filter(t => t.Prioridad === "Media").length;
+
+const bajas = tareas.filter(t => t.Prioridad === "Baja").length;
+
+const pendientesEstado = tareas.filter(t => t.Estado === "Pendiente").length;
+
+const proceso = tareas.filter(t => t.Estado === "En proceso").length;
+
+const finalizadasEstado = tareas.filter(t => t.Estado === "Finalizada").length;
+
+if(prioridadChart) prioridadChart.destroy();
+
+if(estadoChart) estadoChart.destroy();
+
+prioridadChart = new Chart(document.getElementById("prioridadChart"), {
+
+type:'bar',
+
+data:{
+
+options:{
+responsive:true,
+maintainAspectRatio:true
+},
+
+labels:['Alta','Media','Baja'],
+
+datasets:[{
+
+label:'Tareas por prioridad',
+
+data:[altas, medias, bajas],
+
+backgroundColor:['#1b4332','#5c4033','#74c69d']
+
+}]
+
+}
+
+});
+
+estadoChart = new Chart(document.getElementById("estadoChart"), {
+
+options:{
+responsive:true,
+maintainAspectRatio:true
+},
+
+type:'doughnut',
+
+data:{
+
+labels:['Pendiente','En proceso','Finalizada'],
+
+datasets:[{
+
+data:[pendientesEstado, proceso, finalizadasEstado],
+
+backgroundColor:['#1b4332','#5c4033','#74c69d']
+
+}]
+
+}
+
+});
+
+}
+
+function guardarCorreo(){
+
+const correo = document.getElementById("correo").value;
+
+localStorage.setItem("correoNarciso", correo);
+
+document.getElementById("correoGuardado").innerHTML =
+"Correo configurado: <strong>" + correo + "</strong>";
+
+}
+
+const correoGuardado = localStorage.getItem("correoNarciso");
+
+if(correoGuardado){
+
+document.getElementById("correo").value = correoGuardado;
+
+document.getElementById("correoGuardado").innerHTML =
+"Correo configurado: <strong>" + correoGuardado + "</strong>";
+
+}
+
+function enviarCorreo(){
+
+const correo = localStorage.getItem("correoNarciso");
+
+if(!correo){
+return;
+}
+
+emailjs.send(
+'service_r066fgo',
+'template_66s9cs6',
+{
+email: correo,
+criticas: criticas,
+pendientes: pendientes,
+cumplimiento: cumplimiento + "%"
+}
+)
+
+.then(function(response){
+
+console.log("Correo enviado");
+
+}, function(error){
+
+console.log("Error", error);
+
+});
+
+}
+
+function verificarHorario(){
+
+const ahora = new Date();
+
+const horaArgentina = ahora.toLocaleString("en-US", {
+timeZone: "America/Argentina/Buenos_Aires"
+});
+
+const fecha = new Date(horaArgentina);
+
+const horas = fecha.getHours();
+
+const minutos = fecha.getMinutes();
+
+if(horas === 8 && minutos === 0){
+
+enviarCorreo();
+
+}
+
+}
+
+function toggleTareas(){
+
+const contenedor =
+document.getElementById("contenedorTareas");
+
+const boton =
+document.getElementById("btnTareas");
+
+if(contenedor.style.display === "none"){
+
+contenedor.style.display = "block";
+boton.innerText = "Ocultar tareas";
+
+}else{
+
+contenedor.style.display = "none";
+boton.innerText = "Mostrar tareas";
+
+}
+
+}
+
+document.getElementById("fechaActual").innerText =
+new Date().toLocaleDateString("es-AR");
+
+cargarGoogleSheets();
+
+setInterval(verificarHorario, 60000);
+
+</script>
+
+</body>
+</html>
